@@ -126,7 +126,7 @@ class PIIRedactor:
                     {"name": "PASSPORT"},
                 ]
             }
-            deidentify_config = {
+            deidentify_config: dict[str, Any] = {
                 "info_type_transformations": {
                     "transformations": [
                         {
