@@ -39,7 +39,7 @@ class MemoryConsolidationJob:
     memory_service: Any = None
     custom_metadata: dict[str, Any] = field(default_factory=dict)
     enqueued_at: str = field(
-        default_factory=lambda: dt.datetime.now(dt.timezone.utc).isoformat()
+        default_factory=lambda: dt.datetime.now(dt.UTC).isoformat()
     )
 
 
@@ -268,7 +268,7 @@ class AsyncMemoryConsolidator:
         if self._queue is not None:
             try:
                 await self.drain(timeout_seconds=3.0)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
         if self._worker_task is not None and not self._worker_task.done():
             self._worker_task.cancel()

@@ -13,7 +13,6 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 # Matches common US/international phone formats without matching ISO dates (YYYY-MM-DD).

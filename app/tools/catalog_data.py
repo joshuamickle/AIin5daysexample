@@ -435,7 +435,7 @@ class BookingLedgerStore:
         travelers: int,
         total_charged_usd: float,
     ) -> dict[str, Any]:
-        now = dt.datetime.now(dt.timezone.utc).isoformat()
+        now = dt.datetime.now(dt.UTC).isoformat()
         with self._connect() as conn:
             conn.execute(
                 """
@@ -473,7 +473,7 @@ class BookingLedgerStore:
         existing = self.get_reservation(reservation_id)
         if existing is None:
             return None
-        now = dt.datetime.now(dt.timezone.utc).isoformat()
+        now = dt.datetime.now(dt.UTC).isoformat()
         with self._connect() as conn:
             conn.execute(
                 "UPDATE reservations SET status = 'cancelled', updated_at = ? WHERE reservation_id = ?",

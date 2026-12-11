@@ -9,8 +9,9 @@ Supports:
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Any
 
 _TRACER_CONFIGURED = False
 
@@ -157,7 +158,7 @@ def start_span(
 
 
 def _coerce_otel_attribute(value: Any) -> str | int | float | bool:
-    if isinstance(value, (str, int, float, bool)):
+    if isinstance(value, str | int | float | bool):
         return value
     return str(value)
 

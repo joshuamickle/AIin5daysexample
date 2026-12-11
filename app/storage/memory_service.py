@@ -104,7 +104,7 @@ class SqliteMemoryRepository:
         scrubbed_text = self.redactor.redact_text(text).strip()
         scrubbed_meta = self.redactor.redact_data(dict(custom_metadata or {}))
         record_id = memory_id or f"mem-{uuid.uuid4().hex[:12]}"
-        created_at = dt.datetime.now(dt.timezone.utc).isoformat()
+        created_at = dt.datetime.now(dt.UTC).isoformat()
 
         with self._connect() as conn:
             # Avoid exact duplicate memories for the same traveler.

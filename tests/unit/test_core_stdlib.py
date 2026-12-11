@@ -22,7 +22,7 @@ from app.security.pii_redactor import PIIRedactor
 from app.security.secrets import SecretManagerClient, SecretNotFoundError
 from app.storage.memory_service import SqliteMemoryRepository
 from app.storage.vector_store import PersistentDestinationVectorStore
-from app.tools.catalog_data import BookingLedgerStore, SYNTHETIC_DESTINATION_GUIDES
+from app.tools.catalog_data import SYNTHETIC_DESTINATION_GUIDES, BookingLedgerStore
 
 
 class TestPIIRedactor(unittest.TestCase):

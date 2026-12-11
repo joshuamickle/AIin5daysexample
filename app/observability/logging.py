@@ -42,7 +42,7 @@ class StructuredJsonFormatter(logging.Formatter):
 
         payload: dict[str, Any] = {
             "timestamp": dt.datetime.fromtimestamp(
-                record.created, tz=dt.timezone.utc
+                record.created, tz=dt.UTC
             ).isoformat(),
             "severity": record.levelname,
             "service": self.service_name,
