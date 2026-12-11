@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from app.config import AppSettings, load_settings
@@ -28,7 +28,7 @@ COMPLEX_ESCALATION_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 
-class TaskComplexity(str, Enum):
+class TaskComplexity(StrEnum):
     """Canonical agent task tiers used for static and dynamic model routing."""
 
     FAST_TRIAGE = "fast_triage"
