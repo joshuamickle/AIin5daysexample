@@ -152,10 +152,4 @@ agents-cli deploy --project YOUR_GCP_PROJECT_ID --region us-central1
 
 ---
 
-## Optional Demo Walkthrough Script (3–4 Minutes)
-
-If recording an optional public walkthrough video for the assessment:
-1. **Problem & Architecture (45s):** Walk through the Mermaid diagram above — why travel planning benefits from parallel research (`ParallelAgent`), Pro synthesis + Flash self-eval loop (`SequentialAgent` + `LoopAgent`), and HITL confirmation before payment.
-2. **Code Walkthrough (90s):** Highlight strict Pydantic schemas & guided errors (`app/schemas.py`, `app/tools/flight_tools.py`), compaction + async memory (`app/context/compaction.py`, `app/memory/async_consolidator.py`), guardrails + PII redaction (`app/plugins/guardrails.py`, `app/security/pii_redactor.py`), intent-vs-outcome tracing (`app/plugins/observability.py`), and Terraform + GitHub Actions (`deployment/terraform/`, `.github/workflows/`).
-3. **Live Demo (60s):** Run `make web` or `make hitl-demo` showing a Tokyo itinerary plan, structured JSON logs with redacted PII, and the HITL pause -> approve/decline booking flow.
-4. **Automated Tests & Evals (30s):** Run `make test` and show `tests/eval/evalsets/trip_planner_golden.evalset.json`.
+ test` and show `tests/eval/evalsets/trip_planner_golden.evalset.json`.
