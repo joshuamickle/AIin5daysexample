@@ -1,0 +1,14 @@
+project_id              = "your-gcp-project-id"
+region                  = "us-central1"
+service_name            = "trippilot-concierge"
+environment             = "staging"
+github_repository       = "joshuamickle/AIin5daysexample"
+container_image         = "us-central1-docker.pkg.dev/your-gcp-project-id/trippilot-concierge/app:latest"
+fast_model              = "gemini-2.5-flash"
+reasoning_model         = "gemini-2.5-pro"
+max_single_booking_usd  = 15000
+enable_cloud_dlp        = true
+enable_model_armor      = false
+model_armor_template_id = ""
+min_instance_count      = 0
+max_instance_count      = 5

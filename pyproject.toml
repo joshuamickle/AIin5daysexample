@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trippilot-concierge"
+version = "0.1.0"
+description = "Synthetic multi-agent Travel & Trip Planner Concierge built with Google ADK for the AI in 5 Days Assessment."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "google-adk[db,eval]>=1.18.0,<2.0.0",
+    "google-genai>=1.40.0",
+    "pydantic>=2.9.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "aiosqlite>=0.20.0",
+    "asyncpg>=0.30.0",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "opentelemetry-exporter-gcp-trace>=1.8.0",
+    "opentelemetry-exporter-otlp>=1.28.0",
+    "google-cloud-secret-manager>=2.21.0",
+    "google-cloud-dlp>=3.25.0",
+    "google-cloud-modelarmor>=0.1.0",
+    "google-cloud-discoveryengine>=0.13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.agents-cli]
+agent_directory = "app"
+deployment_target = "cloud_run"
+session_type = "cloud_sql"
+cicd_runner = "github_actions"

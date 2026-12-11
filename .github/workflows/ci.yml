@@ -1,0 +1,80 @@
+name: CI — Quality, Security & Terraform Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Lint, Typecheck & Deterministic Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install project and dev dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Run Ruff linter
+        run: uv run ruff check app tests scripts
+
+      - name: Run Mypy static type check
+        run: uv run mypy app
+
+      - name: Run unit, integration, and eval-schema tests
+        env:
+          ENVIRONMENT: local
+          SESSION_SERVICE_URI: memory://
+        run: uv run pytest tests/unit tests/integration tests/eval/test_eval_harness.py -v
+
+  secret-hygiene-scan:
+    name: Verify No Hardcoded Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for accidental API keys or static credentials
+        run: |
+          if grep -rnE '(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|BEGIN RSA PRIVATE KEY|BEGIN PRIVATE KEY)' app deployment scripts; then
+            echo "ERROR: Potential hardcoded secret detected."
+            exit 1
+          fi
+          echo "Secret hygiene check passed."
+
+  terraform-validate:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deployment/terraform
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init (no backend)
+        run: terraform init -backend=false
+
+      - name: Terraform validate
+        run: terraform validate

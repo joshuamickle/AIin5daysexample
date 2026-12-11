@@ -1,0 +1,110 @@
+name: CD — Staging Deploy, Eval Gate & Production Promotion
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "Dockerfile"
+      - "pyproject.toml"
+      - "tests/eval/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+  SERVICE_NAME: trippilot-concierge
+
+jobs:
+  build-and-deploy-staging:
+    name: Build Container & Deploy Staging (Cloud Run)
+    runs-on: ubuntu-latest
+    if: ${{ vars.GCP_PROJECT_ID != '' }}
+    outputs:
+      image_uri: ${{ steps.build.outputs.image_uri }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.CICD_SERVICE_ACCOUNT }}
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Build and push container image
+        id: build
+        run: |
+          IMAGE_URI="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${SERVICE_NAME}/app:${GITHUB_SHA}"
+          docker build -t "${IMAGE_URI}" .
+          docker push "${IMAGE_URI}"
+          echo "image_uri=${IMAGE_URI}" >> "${GITHUB_OUTPUT}"
+
+      - name: Deploy to Cloud Run (staging)
+        run: |
+          gcloud run deploy "${SERVICE_NAME}-staging" \
+            --image "${{ steps.build.outputs.image_uri }}" \
+            --region "${REGION}" \
+            --project "${{ vars.GCP_PROJECT_ID }}" \
+            --service-account "${{ vars.RUNTIME_SERVICE_ACCOUNT }}" \
+            --set-env-vars "ENVIRONMENT=staging,GOOGLE_CLOUD_PROJECT=${{ vars.GCP_PROJECT_ID }},GOOGLE_CLOUD_LOCATION=${REGION},GOOGLE_GENAI_USE_VERTEXAI=true,OTEL_TO_CLOUD=true" \
+            --set-secrets "SESSION_SERVICE_URI=trippilot-session-db-url:latest" \
+            --no-allow-unauthenticated
+
+  automated-eval-gate:
+    name: Run ADK Golden Eval Suite
+    runs-on: ubuntu-latest
+    needs: build-and-deploy-staging
+    if: ${{ vars.GCP_PROJECT_ID != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.CICD_SERVICE_ACCOUNT }}
+
+      - name: Install uv and dependencies
+        uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-extras --dev
+
+      - name: Execute ADK Golden Regression Evaluation
+        env:
+          RUN_LIVE_EVALS: "1"
+          GOOGLE_GENAI_USE_VERTEXAI: "true"
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: ${{ env.REGION }}
+          SESSION_SERVICE_URI: memory://
+        run: uv run pytest tests/eval/test_eval_harness.py -v
+
+  promote-production:
+    name: Promote Verified Image to Production
+    runs-on: ubuntu-latest
+    needs: [build-and-deploy-staging, automated-eval-gate]
+    environment: production
+    if: ${{ vars.GCP_PROD_PROJECT_ID != '' }}
+    steps:
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.CICD_SERVICE_ACCOUNT }}
+
+      - name: Deploy verified image to Cloud Run (production)
+        run: |
+          gcloud run deploy "${SERVICE_NAME}-prod" \
+            --image "${{ needs.build-and-deploy-staging.outputs.image_uri }}" \
+            --region "${REGION}" \
+            --project "${{ vars.GCP_PROD_PROJECT_ID }}" \
+            --service-account "${{ vars.PROD_RUNTIME_SERVICE_ACCOUNT }}" \
+            --set-env-vars "ENVIRONMENT=prod,GOOGLE_CLOUD_PROJECT=${{ vars.GCP_PROD_PROJECT_ID }},GOOGLE_CLOUD_LOCATION=${REGION},GOOGLE_GENAI_USE_VERTEXAI=true,OTEL_TO_CLOUD=true,ENABLE_CLOUD_DLP=true" \
+            --set-secrets "SESSION_SERVICE_URI=trippilot-session-db-url:latest" \
+            --no-allow-unauthenticated

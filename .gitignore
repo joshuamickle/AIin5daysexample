@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local runtime state (NEVER commit secrets or local DB files)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Terraform state & variable overrides
+deployment/terraform/.terraform/
+deployment/terraform/*.tfstate
+deployment/terraform/*.tfstate.*
+deployment/terraform/*.tfvars
+!deployment/terraform/terraform.tfvars.example
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
