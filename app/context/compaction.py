@@ -26,7 +26,7 @@ COMPACTION_PROMPT_TEMPLATE = (
 
 def build_events_compaction_config(settings: AppSettings | None = None) -> Any:
     """Build ADK ``EventsCompactionConfig`` with sliding-window & token triggers."""
-    from google.adk.apps import EventsCompactionConfig  # type: ignore[import-not-found]
+    from google.adk.apps.app import EventsCompactionConfig  # type: ignore[import-not-found]
     from google.adk.apps.llm_event_summarizer import (  # type: ignore[import-not-found]
         LlmEventSummarizer,
     )
